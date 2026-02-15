@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UBS Nirmaan Kiosk | Rohtak Hub</title>
+    <style>
+        :root {
+            --ut-yellow: #FFD700;
+            --ut-black: #1a1a1a;
+            --ut-blue: #0056b3;
+            --ultra-green: #27ae60;
+            --rebate-gold: #f39c12;
+            --bg-light: #f1f3f5;
+        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg-light); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* --- NAVIGATION --- */
+        nav { background: var(--ut-black); display: flex; padding: 5px; gap: 5px; border-bottom: 4px solid var(--ut-yellow); }
+        .nav-btn { flex: 1; padding: 15px; border: none; background: #333; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 0.9rem;}
+        .nav-btn.active { background: var(--ut-yellow); color: var(--ut-black); }
+
+        /* --- LAYOUT --- */
+        .content { flex: 1; padding: 20px; overflow-y: auto; }
+        .page { display: none; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .kiosk-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #eee; position: relative; }
+
+        /* --- PRODUCT GRID --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 15px; }
+        .prod-card { border: 2px solid #eee; border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; position: relative; transition: 0.2s; background: white;}
+        .prod-card:hover { border-color: var(--ut-yellow); transform: translateY(-3px); }
+        .green-tag { position: absolute; top: -5px; left: -5px; background: var(--ultra-green); color: white; font-size: 0.6rem; padding: 4px 8px; border-radius: 5px; font-weight: bold; z-index: 10;}
+        .margin-tag { position: absolute; top: 0; right: 0; background: var(--ut-black); color: var(--ut-yellow); font-size: 0.6rem; padding: 3px 6px; border-radius: 0 8px 0 8px; }
+
+        /* --- PRAGATI AI --- */
+        .chat-container { background: #fff; border-radius: 10px; height: 380px; display: flex; flex-direction: column; border: 1px solid #ddd; }
+        .chat-msgs { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f8f9fa; }
+        .msg { padding: 10px 15px; border-radius: 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; }
+        .msg-bot { background: white; align-self: flex-start; border-left: 4px solid var(--ut-blue); box-shadow: 2px 2px 5px rgba(0,0,0,0.05); }
+        .msg-user { background: var(--ut-blue); color: white; align-self: flex-end; }
+        .mic-btn { background: #e74c3c; color: white; border: none; width: 50px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .mic-btn.active { animation: pulse 1.5s infinite; background: #c0392b; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* --- GREEN HUB --- */
+        .timer-box { background: var(--ut-black); color: var(--ut-yellow); padding: 10px 20px; border-radius: 8px; font-family: monospace; font-size: 1.5rem; display: inline-block; margin-top: 10px;}
+        .prediction-chip { background: #eef7ff; border-left: 4px solid var(--ut-blue); padding: 10px; margin-top: 10px; font-size: 0.85rem; }
+
+        /* --- REFERRAL DASHBOARD --- */
+        .network-stat { text-align: center; padding: 20px; background: #fffdf0; border: 2px solid var(--ut-yellow); border-radius: 12px; }
+        .referral-btn { background: var(--ut-black); color: var(--ut-yellow); border: none; padding: 15px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px;}
+
+        .rebate-banner { background: #fff9e6; border: 1px dashed var(--rebate-gold); padding: 10px; border-radius: 8px; color: #856404; font-size: 0.85rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<header style="background:var(--ut-black); color:var(--ut-yellow); padding: 12px 30px; display:flex; justify-content:space-between; align-items:center;">
+    <div>
+        <h2 style="margin:0;">UBS NIRMAAN KIOSK <span style="font-weight:normal; font-size:0.8rem; color:white; opacity:0.7;">| Rohtak Central Hub (Haryana)</span></h2>
+    </div>
+    <div style="display:flex; gap:25px; font-size:0.85rem;">
+        <div style="text-align:right"><span>Dealer: Amit Dahiya</span><br><span style="color:var(--ultra-green)">Zone: Rohtak-II</span></div>
+        <div style="border-left:1px solid #444; padding-left:20px;"><span>Blended Margin</span><br><span style="font-size:1.2rem; font-weight:bold; color:white;">9.5%</span></div>
+    </div>
+</header>
+
+<nav>
+    <button class="nav-item active nav-btn" onclick="showTab('shop', this)">🛍️ NIRMAAN SHOP</button>
+    <button class="nav-item nav-btn" onclick="showTab('ai', this)">🤖 PRAGATI AI</button>
+    <button class="nav-item nav-btn" onclick="showTab('hub', this)">🌿 GREEN HUB 2.0</button>
+    <button class="nav-item nav-btn" onclick="showTab('network', this)">🤝 NIRMAAN NETWORK</button>
+</nav>
+
+<div class="content">
+
+    <div id="shop" class="page active">
+        <div class="kiosk-grid">
+            <div class="card">
+                <h3 style="margin-top:0">Endless Aisle Catalog <small style="font-weight:normal; color:#666;">(Virtual Inventory)</small></h3>
+                <div class="product-grid" id="product-list">
+                    </div>
+            </div>
+            <div class="card">
+                <h4 style="margin-top:0">Basket Analysis</h4>
+                <div id="cart-box" style="min-height:140px; font-size:0.85rem; color:#666;">Add items to calculate ROCE & Rebates.</div>
+                <div id="rebate-alert"></div>
+                <hr>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Projected Profit</span><span id="cart-margin" style="font-weight:bold;">0%</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:1.3rem; font-weight:bold;"><span>Total</span><span id="cart-total">₹ 0</span></div>
+                <button class="nav-btn" style="width:100%; margin-top:15px; background:var(--ut-yellow); color:var(--ut-black); border-radius:8px;" onclick="placeOrder()">PLACE VIRTUAL ORDER</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai" class="page">
+        <div class="kiosk-grid">
+            <div class="card">
+                <h3>UBS Pragati AI: Voice Assistance</h3>
+                <div class="chat-container">
+                    <div class="chat-msgs" id="chat-msgs">
+                        <div class="msg msg-bot">Namaste! Main Pragati AI hoon. Rohtak ki construction queries ke liye taiyaar. Tap the mic to speak or type your question.</div>
+                    </div>
+                    <div style="padding:15px; background:white; border-top:1px solid #eee; display:flex; gap:10px; align-items:center;">
+                        <button id="mic-btn" class="mic-btn" onclick="triggerVoice()">🎙️</button>
+                        <input type="text" id="ai-input" placeholder="Ask about waterproofing, quantities, or margins..." style="flex:1; padding:12px; border-radius:8px; border:1px solid #ddd;">
+                        <button onclick="sendChat()" style="background:var(--ut-blue); color:white; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; font-weight:bold;">ASK</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h4>Haryanvi Market Insights</h4>
+                <div style="font-size:0.9rem; line-height:1.6;">
+                    <p>🚩 <b>Regional Trend:</b> Industrial roofing projects in Rohtak IDC are surging. Stock up on <b>UT Select Bitumen Sealant</b>.</p>
+                    <p>📋 <b>Customer Data:</b> 80% of your repeat buyers are asking for 'Eco-friendly' options to save on tax. Suggest <b>WeatherPro</b>.</p>
+                    <p>💎 <b>Upsell Opportunity:</b> Customers buying standard cement can be converted to <b>WeatherPro</b> for a 4% margin jump + Green Credit.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="hub" class="page">
+        <div class="kiosk-grid">
+            <div class="card" style="background: linear-gradient(135deg, #1d976c, #93f9b9); color: white; border:none;">
+                <h2>Dealer Green Payout</h2>
+                <div style="display:flex; justify-content:space-around; text-align:center; padding:15px 0;">
+                    <div><small>CURRENT CASHBACK</small><div style="font-size:1.8rem; font-weight:bold;">₹ 4,820</div></div>
+                    <div><small>GREEN POINTS</small><div style="font-size:1.8rem; font-weight:bold;">340</div></div>
+                </div>
+                <div style="text-align:center; border-top:1px solid rgba(255,255,255,0.3); padding-top:15px; margin-top:10px;">
+                    <small>NEXT PAYOUT DISPATCH IN:</small><br>
+                    <div id="timer" class="timer-box">00:00:00</div>
+                </div>
+            </div>
+            <div class="card">
+                <h4>Pragati Predictions (Rohtak Zone)</h4>
+                <div class="prediction-chip">
+                    <b>High Growth:</b> Based on current Rohtak real estate approvals, sell 150 bags of <i>WeatherPro</i> this month to unlock a <b>₹5,000 Bonus</b>.
+                </div>
+                <div class="prediction-chip" style="border-color: #27ae60; background: #f0fff4;">
+                    <b>Rebate Forecast:</b> Your current conversion rate for <i>Bio-Binder</i> is 12%. Increasing it to 20% will add <b>₹1,200/month</b> to your net margin.
+                </div>
+                <button class="referral-btn" style="background:var(--ultra-green); color:white;">Download Sustainability Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="network" class="page">
+        <div class="card" style="border-top: 5px solid var(--ut-yellow);">
+            <h3>Nirmaan Network: Expand to Win</h3>
+            <p style="font-size:0.9rem;">Don't just run your store—grow the ecosystem. Refer a competitor dealer to switch to the UBS model and earn lifelong benefits.</p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                <div class="network-stat">
+                    <small>REFERRAL BONUS</small>
+                    <div style="font-size:1.6rem; font-weight:bold; color:var(--ut-blue);">₹ 25,000</div>
+                    <small>Per Converted Store</small>
+                </div>
+                <div class="network-stat">
+                    <small>OVERRIDE COMMISSION</small>
+                    <div style="font-size:1.6rem; font-weight:bold; color:var(--ultra-green);">0.2%</div>
+                    <small>On their GMV for 1 Year</small>
+                </div>
+            </div>
+            <div style="margin-top:20px;">
+                <h4>Top 3 Competitor Targets in Rohtak (Low Margin Stores):</h4>
+                <ul style="font-size:0.95rem; line-height:2;">
+                    <li>🏪 <b>Aggarwal Hardware</b> (Sector 14) - Running at 4.2% Margin</li>
+                    <li>🏪 <b>Malik Building Mat.</b> (Delhi Road) - Space constrained</li>
+                    <li>🏪 <b>Rohtak Cement Agency</b> - High Capex Burden</li>
+                </ul>
+                <button class="referral-btn">SEND INVITATION LINK</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script>
+    const products = [
+        // GREEN PRODUCTS (ECO-REBATE)
+        {id: 1, name: "UT WeatherPro Cement", price: 460, margin: 0.055, green: true, rebate: 0.15, img: "🧱"},
+        {id: 2, name: "Recycled Glass Grout", price: 580, margin: 0.22, green: true, rebate: 0.25, img: "🧪"},
+        {id: 3, name: "UT Bio-Binder 20kg", price: 2100, margin: 0.20, green: true, rebate: 0.30, img: "🍃"},
+        {id: 4, name: "Low-Carbon Wall Putty", price: 890, margin: 0.255, green: true, rebate: 0.20, img: "🏳️"},
+        // NON-GREEN PRODUCTS (BALANCE)
+        {id: 5, name: "Standard PPC Cement", price: 410, margin: 0.04, green: false, img: "🏢"},
+        {id: 6, name: "Steel Rebar (TMT) - MT", price: 62000, margin: 0.02, green: false, img: "🏗️"},
+        {id: 7, name: "CPVC Plumbing Kit", price: 4500, margin: 0.12, green: false, img: "🚿"},
+        {id: 8, name: "Industrial Floor Epoxy", price: 9200, margin: 0.10, green: false, img: "🏭"}
+    ];
+
+    const voiceQueries = [
+        {q: "Bhai, 1500 sqft ki chhat ke liye kitna waterproofing chahiye?", a: "<b>Pragati AI:</b> 1500 sqft ke liye aapko 50 Liter Dr. Fixit 301 chahiye. Saath mein <b>UT Select Putty</b> use karein toh aapka profit 15% badh jayega!"},
+        {q: "Rohtak mein sabse zyada kya bik raha hai?", a: "<b>Pragati AI:</b> Is hafte Rohtak mein industrial epoxy aur <b>WeatherPro</b> ki demand zyada hai. Aapka virtual stock ready hai!"},
+        {q: "Green product bechne ka kya fayda hai?", a: "<b>Pragati AI:</b> Green products par aapko 15-30% Eco-Rebate milta hai aur monthly payout mein ₹2,000 extra milte hain."}
+    ];
+
+    let cart = [];
+
+    function showTab(id, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function renderProducts() {
+        const list = document.getElementById('product-list');
+        list.innerHTML = products.map(p => `
+            <div class="prod-card" onclick="addToCart(${p.id})">
+                ${p.green ? `<span class="green-tag">ECO REBATE: ${(p.rebate*100)}%</span>` : ''}
+                <span class="margin-tag">${(p.margin*100).toFixed(1)}%</span>
+                <div style="font-size:2.2rem; margin-bottom:5px;">${p.img}</div>
+                <div style="font-weight:bold; font-size:0.85rem;">${p.name}</div>
+                <div style="color:var(--ut-blue); font-weight:bold;">₹${p.price.toLocaleString()}</div>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        cart.push(products.find(p => p.id === id));
+        updateCart();
+    }
+
+    function updateCart() {
+        const box = document.getElementById('cart-box');
+        const rebateDiv = document.getElementById('rebate-alert');
+        if(cart.length === 0) return;
+
+        box.innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>${i.name}</span><b>₹${i.price.toLocaleString()}</b></div>`).join('');
+        
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        const avgMargin = (cart.reduce((s, i) => s + (i.price * i.margin), 0) / total) * 100;
+        
+        document.getElementById('cart-total').innerText = "₹ " + total.toLocaleString();
+        document.getElementById('cart-margin').innerText = avgMargin.toFixed(1) + "%";
+
+        const greenItems = cart.filter(i => i.green);
+        if(greenItems.length > 0) {
+            rebateDiv.innerHTML = `<div class="rebate-banner"><b>🎉 Eco-Bonus Active!</b> You qualify for 15-30% cashback on ${greenItems.length} items based on construction volume.</div>`;
+        } else { rebateDiv.innerHTML = ""; }
+    }
+
+    function triggerVoice() {
+        const btn = document.getElementById('mic-btn');
+        const chat = document.getElementById('chat-msgs');
+        btn.classList.add('active');
+        
+        setTimeout(() => {
+            btn.classList.remove('active');
+            const randomPick = voiceQueries[Math.floor(Math.random() * voiceQueries.length)];
+            chat.innerHTML += `<div class="msg msg-user"><i>(Voice)</i> ${randomPick.q}</div>`;
+            setTimeout(() => {
+                chat.innerHTML += `<div class="msg msg-bot">${randomPick.a}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 800);
+        }, 2000);
+    }
+
+    function sendChat() {
+        const input = document.getElementById('ai-input');
+        const chat = document.getElementById('chat-msgs');
+        if(!input.value) return;
+
+        chat.innerHTML += `<div class="msg msg-user">${input.value}</div>`;
+        setTimeout(() => {
+            chat.innerHTML += `<div class="msg msg-bot">I have calculated the requirements for Rohtak soil conditions. You need 25 bags of <b>WeatherPro</b> for this foundation. This will earn you 50 Green Points!</div>`;
+            chat.scrollTop = chat.scrollHeight;
+            input.value = "";
+        }, 800);
+    }
+
+    // Dynamic Timer
+    function startTimer() {
+        let hours = 23, minutes = 59, seconds = 59;
+        setInterval(() => {
+            seconds--;
+            if(seconds < 0) { seconds = 59; minutes--; }
+            if(minutes < 0) { minutes = 59; hours--; }
+            document.getElementById('timer').innerText = 
+                `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        }, 1000);
+    }
+
+    function placeOrder() {
+        alert("Order routed to Rohtak Central Hub!\nExpected Delivery: Tomorrow 09:00 AM.\nGreen Rebate: ₹" + (cart.filter(i=>i.green).length * 450) + " pending approval.");
+        cart = []; updateCart();
+    }
+
+    renderProducts();
+    startTimer();
+</script>
+
+</body>
+</html>
